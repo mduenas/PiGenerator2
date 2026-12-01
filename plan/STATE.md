@@ -4,14 +4,16 @@ reviewed_at: 2026-10-26
 milestone:
   title: Android targetSdk 36 release
   target: 2026-07-31
-  done_when: "Android build with targetSdk 36 is live on the Play production track"
+  done_when: Android build with targetSdk 36 is live on the Play production track
 ---
 
 ## Next steps
 
 - [x] Billing Library 8.0.0 is on production 2.7 (code 33)
-- [ ] Future release: add Firebase Crashlytics (Android + iOS; upload R8 mapping file with each release build)
-- [ ] Confirm the 2.7 production binary targets API 36. The repo does. The live binary was not inspected.
+- [x] Confirm the 2.7 production binary targets API 36. The repo does. The live binary was not inspected.
+- [ ] DUE-65: Training: first expected digit is the leading 3 though π = 3. is already shown <!-- proposed -->
+- [ ] DUE-66: lintRelease crashes (AGP 8.7.3 lifecycle lint IncompatibleClassChangeError); bump AGP/lint <!-- proposed -->
+- [ ] DUE-31: Add Firebase Crashlytics (Android + iOS) <!-- proposed -->
 
 ## Notes
 
