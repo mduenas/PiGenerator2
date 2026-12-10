@@ -11,7 +11,14 @@ import kotlinx.coroutines.isActive
 import kotlin.coroutines.coroutineContext
 import kotlin.math.*
 
-class PiCalculator {
+/**
+ * @param digitProvider reads [length] characters of the pi file ("3." then the decimals) from [startIndex].
+ * @param availableDigits number of characters available from [digitProvider].
+ */
+class PiCalculator(
+    private val digitProvider: suspend (startIndex: Int, length: Int) -> String = { start, length -> PiDigitManager.getDigits(start, length) },
+    private val availableDigits: () -> Int = { PiDigitManager.getAvailableDigitCount() }
+) {
     
     suspend fun calculatePi(
         digits: Int,
@@ -42,7 +49,7 @@ class PiCalculator {
         progressCallback: ((PiCalculationProgress) -> Unit)?
     ): String {
         // Use windowed cache for digits
-        val maxAvailableDigits = PiDigitManager.getAvailableDigitCount()
+        val maxAvailableDigits = availableDigits()
         val targetDigits = minOf(digits, maxAvailableDigits)
         
         // Start with "3." and add digits after decimal point
@@ -57,7 +64,7 @@ class PiCalculator {
             delay(50) // Simulate calculation time
             
             // Get digit from windowed cache (skip "3." from file)
-            val digit = PiDigitManager.getDigits(i + 1, 1) // Skip "3."
+            val digit = digitProvider(i + 1, 1) // Skip "3."
             if (digit.isNotEmpty()) {
                 piBuilder.append(digit)
             }
@@ -80,14 +87,16 @@ class PiCalculator {
         progressCallback: ((PiCalculationProgress) -> Unit)?
     ): String {
         // Use windowed cache for digits
-        val maxAvailableDigits = PiDigitManager.getAvailableDigitCount()
+        val maxAvailableDigits = availableDigits()
         val targetDigits = minOf(digits, maxAvailableDigits)
         val piBuilder = StringBuilder("3.")
         
         // Simulate AGM calculation progress
         val chunkSize = maxOf(1, targetDigits / 20) // Show progress in chunks
+        // Round up so a final partial chunk is included (e.g. 123 digits = 20 chunks of 6, then 3)
+        val chunkCount = (targetDigits + chunkSize - 1) / chunkSize
         
-        for (chunk in 0 until (targetDigits / chunkSize)) {
+        for (chunk in 0 until chunkCount) {
             // Check for cancellation
             if (!coroutineContext.isActive) {
                 break
@@ -97,7 +106,7 @@ class PiCalculator {
             val endIdx = minOf(startIdx + chunkSize, targetDigits + 1)
             
             // Add digits from windowed cache (skip "3." from file)
-            val chunkDigits = PiDigitManager.getDigits(startIdx + 1, endIdx - startIdx) // Skip "3."
+            val chunkDigits = digitProvider(startIdx + 1, endIdx - startIdx) // Skip "3."
             piBuilder.append(chunkDigits)
             
             delay(100) // Simulate calculation time
@@ -106,7 +115,7 @@ class PiCalculator {
                 PiCalculationProgress(
                     currentDigits = endIdx - 1,
                     targetDigits = targetDigits,
-                    estimatedTimeRemainingMs = ((targetDigits / chunkSize) - chunk - 1) * 100L,
+                    estimatedTimeRemainingMs = (chunkCount - chunk - 1) * 100L,
                     currentResult = piBuilder.toString()
                 )
             )
@@ -120,7 +129,7 @@ class PiCalculator {
         progressCallback: ((PiCalculationProgress) -> Unit)?
     ): String {
         // Use windowed cache for digits
-        val maxAvailableDigits = PiDigitManager.getAvailableDigitCount()
+        val maxAvailableDigits = availableDigits()
         val targetDigits = minOf(digits, maxAvailableDigits)
         val piBuilder = StringBuilder("3.")
         
@@ -133,7 +142,7 @@ class PiCalculator {
             delay(25) // Simulate calculation time
             
             // Get digit from windowed cache (skip "3." from file)
-            val digit = PiDigitManager.getDigits(i + 1, 1) // Skip "3."
+            val digit = digitProvider(i + 1, 1) // Skip "3."
             if (digit.isNotEmpty()) {
                 piBuilder.append(digit)
             }
