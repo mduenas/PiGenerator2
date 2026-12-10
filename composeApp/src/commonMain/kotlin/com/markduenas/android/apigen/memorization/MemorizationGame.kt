@@ -32,7 +32,8 @@ class MemorizationGame(
     ) {
         val count = digitCount.coerceIn(1, maxOf(1, availableDigits() - startDigit))
         val rawDigits = try {
-            digitProvider(startDigit, count)
+            // One extra character makes room for the "." of "3.", which is filtered out below
+            digitProvider(startDigit, count + 1)
         } catch (e: PiDataUnavailableException) {
             _gameState.value = MemorizationGameState(
                 errorMessage = "Pi digits couldn't be loaded. Please restart the app or reinstall it."
@@ -40,7 +41,7 @@ class MemorizationGame(
             return
         }
         // Filter out non-digit characters (like decimal points)
-        val targetDigits = rawDigits.filter { it.isDigit() }
+        val targetDigits = rawDigits.filter { it.isDigit() }.take(count)
         _gameState.value = MemorizationGameState(
             mode = mode,
             startDigit = startDigit,
