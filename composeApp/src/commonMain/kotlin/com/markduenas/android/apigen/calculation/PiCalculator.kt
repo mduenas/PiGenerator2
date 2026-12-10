@@ -93,8 +93,10 @@ class PiCalculator(
         
         // Simulate AGM calculation progress
         val chunkSize = maxOf(1, targetDigits / 20) // Show progress in chunks
+        // Round up so a final partial chunk is included (e.g. 123 digits = 20 chunks of 6, then 3)
+        val chunkCount = (targetDigits + chunkSize - 1) / chunkSize
         
-        for (chunk in 0 until (targetDigits / chunkSize)) {
+        for (chunk in 0 until chunkCount) {
             // Check for cancellation
             if (!coroutineContext.isActive) {
                 break
@@ -113,7 +115,7 @@ class PiCalculator(
                 PiCalculationProgress(
                     currentDigits = endIdx - 1,
                     targetDigits = targetDigits,
-                    estimatedTimeRemainingMs = ((targetDigits / chunkSize) - chunk - 1) * 100L,
+                    estimatedTimeRemainingMs = (chunkCount - chunk - 1) * 100L,
                     currentResult = piBuilder.toString()
                 )
             )
