@@ -1,4 +1,5 @@
 import SwiftUI
+import FirebaseCore
 import GoogleMobileAds
 import StoreKit
 import ComposeApp
@@ -7,6 +8,11 @@ import ComposeApp
 struct iOSApp: App {
 
     init() {
+        // Initialize Firebase (Crashlytics)
+        if FirebaseApp.app() == nil {
+            FirebaseApp.configure()
+        }
+
         // Initialize Google Mobile Ads
         MobileAds.shared.start(completionHandler: nil)
 
