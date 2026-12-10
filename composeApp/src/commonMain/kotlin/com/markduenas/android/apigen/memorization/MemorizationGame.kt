@@ -30,21 +30,24 @@ class MemorizationGame(
         startDigit: Int = 0,
         digitCount: Int = DEFAULT_DIGIT_COUNT
     ) {
-        val count = digitCount.coerceIn(1, maxOf(1, availableDigits() - startDigit))
+        val safeStartDigit = startDigit.coerceAtLeast(0)
+        // Skip the leading "3." prefix since the UI displays "π = 3." and training starts at the 1st decimal digit.
+        val fileOffset = DECIMAL_PREFIX_LENGTH + safeStartDigit
+        val availableDecimalDigits = maxOf(0, availableDigits() - DECIMAL_PREFIX_LENGTH)
+        val count = digitCount.coerceIn(1, maxOf(1, availableDecimalDigits - safeStartDigit))
         val rawDigits = try {
-            // One extra character makes room for the "." of "3.", which is filtered out below
-            digitProvider(startDigit, count + 1)
+            digitProvider(fileOffset, count)
         } catch (e: PiDataUnavailableException) {
             _gameState.value = MemorizationGameState(
                 errorMessage = "Pi digits couldn't be loaded. Please restart the app or reinstall it."
             )
             return
         }
-        // Filter out non-digit characters (like decimal points)
-        val targetDigits = rawDigits.filter { it.isDigit() }.take(count)
+        // Filter out non-digit characters defensively
+        val targetDigits = rawDigits.filter { it.isDigit() }
         _gameState.value = MemorizationGameState(
             mode = mode,
-            startDigit = startDigit,
+            startDigit = safeStartDigit,
             targetDigits = targetDigits,
             currentPosition = 0,
             isActive = true,
@@ -166,6 +169,7 @@ class MemorizationGame(
     }
     
     companion object {
+        const val DECIMAL_PREFIX_LENGTH = 2 // Length of "3." prefix in pi digit storage
         const val DEFAULT_DIGIT_COUNT = 100
         val DIGIT_COUNT_OPTIONS = listOf(50, 100, 250, 500, 1000)
     }
@@ -174,7 +178,7 @@ class MemorizationGame(
     
     fun getHint(position: Int): String {
         val currentState = _gameState.value
-        return if (position < currentState.targetDigits.length) {
+        return if (position in currentState.targetDigits.indices) {
             currentState.targetDigits[position].toString()
         } else ""
     }

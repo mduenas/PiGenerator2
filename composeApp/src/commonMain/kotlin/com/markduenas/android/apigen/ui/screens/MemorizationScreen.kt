@@ -152,7 +152,7 @@ fun MemorizationScreen(modifier: Modifier = Modifier) {
                         // Pi Digits Display with Color Coding
                         if (gameState.targetDigits.isNotEmpty()) {
                             Text(
-                                text = "π = 3.",
+                                text = if (gameState.startDigit == 0) "π = 3." else "π = 3.… (digit #${gameState.startDigit + 1})",
                                 style = MaterialTheme.typography.titleLarge,
                                 fontFamily = FontFamily.Monospace
                             )
