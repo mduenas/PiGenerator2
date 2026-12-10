@@ -1,3 +1,4 @@
+import com.google.firebase.crashlytics.buildtools.gradle.CrashlyticsExtension
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
@@ -9,6 +10,8 @@ plugins {
     alias(libs.plugins.composeMultiplatform)
     alias(libs.plugins.composeCompiler)
     kotlin("native.cocoapods")
+    alias(libs.plugins.googleServices)
+    alias(libs.plugins.firebaseCrashlytics)
 }
 
 // Version from root version.properties (CI can override -PversionCode / -PversionName)
@@ -70,6 +73,10 @@ kotlin {
 
             // Google Play Billing for in-app purchases
             implementation("com.android.billingclient:billing-ktx:8.0.0")
+
+            // Firebase Crashlytics (Analytics intentionally not included: not needed for crash reporting)
+            implementation(project.dependencies.platform(libs.firebase.bom))
+            implementation(libs.firebase.crashlytics)
         }
         commonMain.dependencies {
             implementation(compose.runtime)
@@ -120,6 +127,9 @@ android {
             )
             // Play Production track only
             buildConfigField("Boolean", "USE_TEST_ADS", "false")
+            configure<CrashlyticsExtension> {
+                mappingFileUploadEnabled = true
+            }
         }
         // Play Internal / Closed testing: same as release but forces Google sample ad units.
         // Upload: ./gradlew :composeApp:bundleInternal

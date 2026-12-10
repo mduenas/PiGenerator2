@@ -147,6 +147,18 @@ xcodebuild archive \
   -allowProvisioningUpdates \
   "${AUTH_ARGS[@]}"
 
+if [[ "$SKIP_UPLOAD" != "true" ]]; then
+  UPLOAD_SYMBOLS="$IOS_ROOT/Pods/FirebaseCrashlytics/upload-symbols"
+  GSP_PATH="$REPO_ROOT/iosApp/iosApp/GoogleService-Info.plist"
+  if [[ -x "$UPLOAD_SYMBOLS" && -f "$GSP_PATH" && -d "$ARCHIVE_PATH/dSYMs" ]]; then
+    echo "Uploading dSYMs to Firebase Crashlytics..."
+    "$UPLOAD_SYMBOLS" -gsp "$GSP_PATH" -p ios "$ARCHIVE_PATH/dSYMs" || \
+      echo "WARNING: Crashlytics dSYM upload failed (non-fatal)." >&2
+  else
+    echo "WARNING: Skipping Crashlytics dSYM upload (upload-symbols, GoogleService-Info.plist, or dSYMs missing)." >&2
+  fi
+fi
+
 echo "Exporting IPA..."
 xcodebuild -exportArchive \
   -archivePath "$ARCHIVE_PATH" \

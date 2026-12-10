@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "259328252391",
+    "firebase_url": "https://admob-app-id-8469817354.firebaseio.com",
+    "project_id": "admob-app-id-8469817354",
+    "storage_bucket": "admob-app-id-8469817354.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:259328252391:android:60cfc7d98247eeb8",
+        "android_client_info": {
+          "package_name": "com.markduenas.android.apigen"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "259328252391-mhb0ukka6vk8h3pb84j20d61qbohc8lm.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDim1Cgln6PzJB2zz25SwF7__jE5Pv1F90"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "259328252391-mhb0ukka6vk8h3pb84j20d61qbohc8lm.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "259328252391-elm82l70dg7387tf4dhbc9e9iede8mp8.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.markduenas.apigen"
+              }
+            }
+          ]
+        }
+      },
+      "admob_app_id": "ca-app-pub-7540731406850248~8469817354"
+    }
+  ],
+  "configuration_version": "1"
+}
