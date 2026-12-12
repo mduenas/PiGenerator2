@@ -193,8 +193,9 @@ class PiDigitCacheTest {
         val source = SlowDigitSource()
         val cache = PiDigitCache(source)
         // Each start is outside the previous window, so every request has to read the source,
-        // and the suspending read lets the requests overlap.
-        val starts = (0 until 10).map { it * 50_000 }
+        // and the suspending read lets the requests overlap. The odd stride gives each request
+        // different expected digits, so a request that got another one's digits would fail.
+        val starts = (0 until 10).map { it * 50_003 }
         val results = starts.map { start -> async { cache.getDigits(start, 5) } }.awaitAll()
         assertEquals(1, source.maxInFlight, "source reads overlapped, so the cache's lock is missing")
         starts.zip(results).forEach { (start, digits) ->
