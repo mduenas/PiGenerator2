@@ -5,6 +5,7 @@ import com.markduenas.android.apigen.io.PiDataUnavailableException
 import com.markduenas.android.apigen.io.PiDigitSource
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -32,6 +33,26 @@ class CountingDigitSource(total: Int = 1_000_000) : PiDigitSource {
     override fun getTotalDigits() = inner.getTotalDigits()
     override fun clearCache() { clears++ }
     override suspend fun preloadWindow(centerOffset: Int, windowSize: Int) { preloads += centerOffset to windowSize }
+}
+
+/** Suspends inside every read and records the most reads that were in flight at once. */
+class SlowDigitSource(total: Int = 1_000_000) : PiDigitSource {
+    private val inner = FakeDigitSource(total)
+    private var inFlight = 0
+    var maxInFlight = 0
+    override suspend fun initialize() = inner.initialize()
+    override suspend fun readDigits(offset: Int, length: Int): String {
+        inFlight++
+        maxInFlight = maxOf(maxInFlight, inFlight)
+        try {
+            delay(10)
+            return inner.readDigits(offset, length)
+        } finally {
+            inFlight--
+        }
+    }
+    override fun getTotalDigits() = inner.getTotalDigits()
+    override fun clearCache() {}
 }
 
 class PiDigitCacheTest {
@@ -161,6 +182,21 @@ class PiDigitCacheTest {
         val cache = PiDigitCache(FakeDigitSource())
         val starts = (0 until 50).map { it * 19_997 }
         val results = starts.map { start -> async { cache.getDigits(start, 5) } }.awaitAll()
+        starts.zip(results).forEach { (start, digits) ->
+            val expected = buildString { for (i in start until start + 5) append(i % 10) }
+            assertEquals(expected, digits, "start $start")
+        }
+    }
+
+    @Test
+    fun overlappingRequestsReadTheSourceOneAtATime() = runTest {
+        val source = SlowDigitSource()
+        val cache = PiDigitCache(source)
+        // Each start is outside the previous window, so every request has to read the source,
+        // and the suspending read lets the requests overlap.
+        val starts = (0 until 10).map { it * 50_000 }
+        val results = starts.map { start -> async { cache.getDigits(start, 5) } }.awaitAll()
+        assertEquals(1, source.maxInFlight, "source reads overlapped, so the cache's lock is missing")
         starts.zip(results).forEach { (start, digits) ->
             val expected = buildString { for (i in start until start + 5) append(i % 10) }
             assertEquals(expected, digits, "start $start")
