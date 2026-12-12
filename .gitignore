@@ -18,6 +18,9 @@ captures
 **/xcshareddata/WorkspaceSettings.xcsettings
 
 # Sensitive files
+# Firebase client config (kept out of the public repo; DUE-31 / PR #7)
+**/google-services.json
+**/GoogleService-Info.plist
 keystore
 *.jks
 *.p12
