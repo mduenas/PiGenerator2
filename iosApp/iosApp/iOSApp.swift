@@ -1,4 +1,5 @@
 import SwiftUI
+import FirebaseCore
 import GoogleMobileAds
 import StoreKit
 import ComposeApp
@@ -7,6 +8,13 @@ import ComposeApp
 struct iOSApp: App {
 
     init() {
+        // Initialize Firebase (Crashlytics). GoogleService-Info.plist is gitignored and not in
+        // the repo (DUE-31); FirebaseApp.configure() raises if it is missing, so skip it then.
+        if Bundle.main.path(forResource: "GoogleService-Info", ofType: "plist") != nil,
+           FirebaseApp.app() == nil {
+            FirebaseApp.configure()
+        }
+
         // Initialize Google Mobile Ads
         MobileAds.shared.start(completionHandler: nil)
 

@@ -1,3 +1,4 @@
+import com.google.firebase.crashlytics.buildtools.gradle.CrashlyticsExtension
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
@@ -9,6 +10,24 @@ plugins {
     alias(libs.plugins.composeMultiplatform)
     alias(libs.plugins.composeCompiler)
     kotlin("native.cocoapods")
+}
+
+// Firebase config (google-services.json) is gitignored and not in the repo (DUE-31).
+// Apply the Google Services and Crashlytics plugins only when it is present, so a fresh
+// checkout without it still builds. With it present, Crashlytics and the release mapping
+// upload behave as before. Without it, the Android app builds but has no Crashlytics.
+val hasGoogleServicesConfig = listOf(
+    "google-services.json",
+    "src/google-services.json",
+    "src/debug/google-services.json",
+    "src/release/google-services.json",
+    "src/internal/google-services.json",
+).any { file(it).exists() }
+if (hasGoogleServicesConfig) {
+    apply(plugin = libs.plugins.googleServices.get().pluginId)
+    apply(plugin = libs.plugins.firebaseCrashlytics.get().pluginId)
+} else {
+    logger.warn("composeApp: google-services.json not found; Google Services and Crashlytics Gradle plugins not applied.")
 }
 
 // Version from root version.properties (CI can override -PversionCode / -PversionName)
@@ -70,6 +89,10 @@ kotlin {
 
             // Google Play Billing for in-app purchases
             implementation("com.android.billingclient:billing-ktx:8.0.0")
+
+            // Firebase Crashlytics (Analytics intentionally not included: not needed for crash reporting)
+            implementation(project.dependencies.platform(libs.firebase.bom))
+            implementation(libs.firebase.crashlytics)
         }
         commonMain.dependencies {
             implementation(compose.runtime)
@@ -120,6 +143,11 @@ android {
             )
             // Play Production track only
             buildConfigField("Boolean", "USE_TEST_ADS", "false")
+            if (hasGoogleServicesConfig) {
+                configure<CrashlyticsExtension> {
+                    mappingFileUploadEnabled = true
+                }
+            }
         }
         // Play Internal / Closed testing: same as release but forces Google sample ad units.
         // Upload: ./gradlew :composeApp:bundleInternal

@@ -4,6 +4,7 @@
 
 -keepattributes *Annotation*
 -keepattributes SourceFile,LineNumberTable
+-renamesourcefileattribute SourceFile
 
 # Google Play Billing
 -keep class com.android.billingclient.** { *; }
